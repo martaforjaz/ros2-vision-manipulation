@@ -1,0 +1,14 @@
+.git
+**/__pycache__
+build
+install
+log
+web
+evidence
+figures
+.venv
+*.csv
+*.png
+*.gif
+*.mp4
+*.log

@@ -30,3 +30,10 @@ jobs:
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; cat /tmp/vision-demo.log' EXIT
           timeout 30 python3 check_ros_topic.py
+      - name: Verify contact dynamics, stored outcomes and crash recovery
+        run: |
+          export PYTHONPATH="/tmp/vision-deps:${PYTHONPATH:-}"
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          python3 -m unittest -v test_commission
+          ROS_DOMAIN_ID=61 timeout 80 python3 check_commission_ros.py

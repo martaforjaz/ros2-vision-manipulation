@@ -2,6 +2,20 @@
 
 I developed the original system as a university robotics project. My goal was to estimate object pose from a camera and use it to guide a robot's grasp. In this ROS 2 and MuJoCo portfolio implementation, I verified a successful pick-and-place, rejection of an unreachable target, and no motion plan when the marker is missing.
 
+## Parcel transfer under camera drift
+
+I built a second workcell to answer two questions. Can the gripper still move a parcel after the camera shifts? When should the robot refuse to confirm the transfer?
+
+Using OpenCV and MuJoCo, I recalibrated the camera from fixed landmarks, retried a missing or stale observation once and stabilized the wrist during transport. Two moving fingers hold a free parcel by friction. A second image checks its final position.
+
+**540 of 540 feasible transfers** passed an independent 2 mm check across nine simulated conditions. Wrist control and a slower carry added 37 successful placements over the previous policy, with median cycle time rising from 3.65 to 4.24 simulated seconds. The controller declined all 480 persistent fault cases. In a separate mass sweep it verified 716 of 720 transfers.
+
+![Measured gripper and parcel height, alongside four policies on the same 540 tasks.](figures/commission.png)
+
+[Read the experiment and reproduce the ROS 2 restart test](deploy/README.md) · [Inspect all 4,080 paired runs](evidence/commission/test/trials.csv)
+
+## Chess and marker demos
+
 ![Original illustration of a robot arm reaching across a chessboard.](figures/chess-illustration.png)
 
 I built a simulated workcell that reads ArUco tags, moves a chess piece with MuJoCo, and checks the board through a second camera observation before updating the game.
@@ -85,7 +99,7 @@ ros2 run vision_grasp demo --ros-args -p scene:=reachable
 
 In another sourced terminal, run `ros2 topic echo /simulated_grasp/plan --once`. Change `scene` to `unreachable` or `missing` to exercise the refusal paths.
 
-## Scope
+## Scope of the original chess and marker demos
 
 The offline runner verifies OpenCV, inverse kinematics and MuJoCo without requiring ROS to be installed. This reconstruction uses a synthetic camera with known intrinsics, a planar two-link arm, and an idealized grasp: the payload follows the end effector after arrival. It does not model contact or collision avoidance and sends no commands to real hardware.
 
