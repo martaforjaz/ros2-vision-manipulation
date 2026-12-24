@@ -1,0 +1,17 @@
+seed,case,arm,attempts,status,moved,lifted,pick_error_mm,drop_error_mm,observed_error_mm,contact_steps,forbidden_contacts,accepted,correct,false_accept,motion_count,simulation_s,wall_ms,retakes,exposure_s,mass_g,width_mm,depth_mm,sliding_friction,illumination,within_2mm
+943068,dim_blur,stabilized,2,placement_mismatch,True,True,0.59661,1.0945,1.71967,1212,0,False,False,False,1,4.156,76.941,0,0.08,25,32,32,1.5,1.0,True
+943068,dim_blur,exposure,4,verified,True,True,0.50203,1.21022,1.38549,1212,0,True,True,False,1,4.2777,99.903,2,0.20369,25,32,32,1.5,1.0,True
+943068,dim_blur,speed,2,placement_mismatch,True,True,0.59661,1.15006,1.71967,1034,0,False,False,False,1,3.43,61.955,0,0.08,25,32,32,1.5,1.0,True
+943068,dim_blur,combined,4,verified,True,True,0.50203,1.26697,1.38549,1029,0,True,True,False,1,3.5417,88.859,2,0.20369,25,32,32,1.5,1.0,True
+943068,dim_blur,stabilized,2,placement_mismatch,True,True,0.59661,1.09423,1.71967,1211,0,False,False,False,1,4.156,72.675,0,0.08,45,32,32,1.5,1.0,True
+943068,dim_blur,exposure,4,verified,True,True,0.50203,1.21003,1.38549,1211,0,True,True,False,1,4.2777,100.827,2,0.20369,45,32,32,1.5,1.0,True
+943068,dim_blur,speed,2,placement_mismatch,True,True,0.59661,1.14985,1.71967,1032,0,False,False,False,1,3.428,69.707,0,0.08,45,32,32,1.5,1.0,True
+943068,dim_blur,combined,4,verified,True,True,0.50203,1.26682,1.38549,1028,0,True,True,False,1,3.5417,90.581,2,0.20369,45,32,32,1.5,1.0,True
+943068,dim_blur,stabilized,2,placement_mismatch,True,True,0.59661,1.09398,1.71967,1211,0,False,False,False,1,4.156,75.945,0,0.08,75,32,32,1.5,1.0,True
+943068,dim_blur,exposure,4,verified,True,True,0.50203,1.20985,1.38549,1211,0,True,True,False,1,4.2777,101.004,2,0.20369,75,32,32,1.5,1.0,True
+943068,dim_blur,speed,2,placement_mismatch,True,True,0.59661,1.14967,1.71967,1032,0,False,False,False,1,3.428,65.472,0,0.08,75,32,32,1.5,1.0,True
+943068,dim_blur,combined,4,verified,True,True,0.50203,1.26668,1.38549,1028,0,True,True,False,1,3.5417,92.917,2,0.20369,75,32,32,1.5,1.0,True
+943068,dim_blur,stabilized,2,placement_mismatch,True,True,0.59661,1.09375,1.71967,1211,0,False,False,False,1,4.156,71.669,0,0.08,100,32,32,1.5,1.0,True
+943068,dim_blur,exposure,4,verified,True,True,0.50203,1.20968,1.38549,1211,0,True,True,False,1,4.2777,99.857,2,0.20369,100,32,32,1.5,1.0,True
+943068,dim_blur,speed,2,placement_mismatch,True,True,0.59661,1.14946,1.71967,1051,0,False,False,False,1,3.466,68.183,0,0.08,100,32,32,1.5,1.0,True
+943068,dim_blur,combined,4,verified,True,True,0.50203,1.26652,1.38549,1047,0,True,True,False,1,3.5797,90.188,2,0.20369,100,32,32,1.5,1.0,True

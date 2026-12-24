@@ -35,5 +35,5 @@ jobs:
           export PYTHONPATH="/tmp/vision-deps:${PYTHONPATH:-}"
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
-          python3 -m unittest -v test_commission
+          python3 -m unittest -v test_commission test_adaptive test_boundary
           ROS_DOMAIN_ID=61 timeout 80 python3 check_commission_ros.py

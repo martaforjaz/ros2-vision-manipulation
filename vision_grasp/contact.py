@@ -94,15 +94,16 @@ def joints(xy):
 
 
 class Cell:
-    def __init__(self):
-        self.model = mj.MjModel.from_xml_string(MODEL)
+    def __init__(self, xml=MODEL):
+        self.model = mj.MjModel.from_xml_string(xml)
         self.box, self.floor, self.bar = [
             self.model.geom(n).id for n in ("box", "table", "divider")
         ]
         self.pads = {self.model.geom(n).id for n in ("pad1", "pad2")}
         self.dt = self.model.opt.timestep
 
-    def transfer(self, actual, pick, drop, *, fault=None, record=False, stabilize=False):
+    def transfer(self, actual, pick, drop, *, fault=None, record=False, stabilize=False,
+                 adaptive=False):
         """Only the simulator gets actual. Arm targets depend solely on pick and drop."""
         d = mj.MjData(self.model)
         d.qpos[:2] = actual
@@ -121,6 +122,7 @@ class Cell:
             target = np.array((*joints(xy), z - 0.22, jaw, jaw))
             steps = round(seconds / self.dt)
             bilateral = 0
+            settled = 0
             for step in range(1, steps + round(hold / self.dt) + 1):
                 f = min(step / steps, 1.0)
                 blend = f * f * (3 - 2 * f)
@@ -168,6 +170,20 @@ class Cell:
                 if name in ("lift", "carry", "lower") and len(touching) < 2:
                     failure = "grip_lost"
                     return False
+                # Only use arm and finger encoders and the two contact switches.
+                # End the dwell early after 16 ms of stillness. A closed jaw
+                # rests against the object, so do not demand zero jaw error.
+                if adaptive and step >= steps:
+                    still = (
+                        max(abs(d.qvel[6:9])) < 0.025
+                        and max(abs(d.qvel[9:])) < 0.003
+                        and max(abs(d.qpos[7:9] - target[:2])) < 0.0009
+                        and abs(d.qpos[10] - target[3]) < 0.0016
+                        and (len(touching) == 2 if close else not touching)
+                    )
+                    settled = settled + 1 if still else 0
+                    if settled >= 8 and (name != "close" or bilateral >= round(0.05 / self.dt)):
+                        break
             if name == "close" and bilateral < round(0.05 / self.dt):
                 failure = "no_grip"
                 return False
@@ -175,7 +191,7 @@ class Cell:
 
         # Peak slope of the normalized quintic is 1.875. Lengthen the
         # carry phase for large joint excursions, keeping the reference
-        # rate below 1.65 rad/s. No true parcel position enters this law.
+        # rate below 1.65 rad/s before the optional 10% shortening.
         travel = max(abs(a - b) for a, b in zip(joints(pick), joints(drop)))
         carry_time = max(1.06, np.ceil(1.875 * travel / (1.65 * self.dt)) * self.dt)
         stages = [
@@ -188,8 +204,15 @@ class Cell:
             ("release", drop, PICK_Z + 0.0007, False, 0.12),
             ("retreat", drop, TRAVEL_Z, False, 0.34),
         ]
-        for args in stages:
-            if not phase(*args):
+        for name, xy, z, close, seconds in stages:
+            if adaptive:
+                # Shorten unloaded strokes. Vary transport speed only if both
+                # fingers have stopped sliding and measured arm motion is low.
+                if name in ("approach", "descend", "retreat"):
+                    seconds *= 0.85
+                elif name == "carry" and max(abs(d.qvel[6:])) < 0.003:
+                    seconds *= 0.90
+            if not phase(name, xy, z, close, seconds):
                 break
         # Let a dropped parcel come to rest with no additional arm commands.
         if failure:

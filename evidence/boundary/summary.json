@@ -1,0 +1,239 @@
+{
+  "stabilized": {
+    "control": {
+      "n": 432,
+      "outside": 3,
+      "inside": 406,
+      "incomplete": 23,
+      "false_confirmations": 0,
+      "verified": 394,
+      "refused_inside": 12,
+      "extra_checks": 0,
+      "per_hour": 815.02
+    },
+    "perturbed": {
+      "n": 2160,
+      "outside": 1262,
+      "inside": 789,
+      "incomplete": 109,
+      "false_confirmations": 29,
+      "verified": 360,
+      "refused_inside": 429,
+      "extra_checks": 0,
+      "per_hour": 148.67
+    },
+    "1.8": {
+      "n": 432,
+      "outside": 151,
+      "inside": 258,
+      "incomplete": 23,
+      "false_confirmations": 7,
+      "verified": 141,
+      "refused_inside": 117,
+      "extra_checks": 0,
+      "per_hour": 292.65
+    },
+    "1.95": {
+      "n": 432,
+      "outside": 217,
+      "inside": 200,
+      "incomplete": 15,
+      "false_confirmations": 6,
+      "verified": 80,
+      "refused_inside": 120,
+      "extra_checks": 0,
+      "per_hour": 162.04
+    },
+    "2.05": {
+      "n": 432,
+      "outside": 231,
+      "inside": 180,
+      "incomplete": 21,
+      "false_confirmations": 6,
+      "verified": 84,
+      "refused_inside": 96,
+      "extra_checks": 0,
+      "per_hour": 172.83
+    },
+    "2.25": {
+      "n": 432,
+      "outside": 315,
+      "inside": 91,
+      "incomplete": 26,
+      "false_confirmations": 8,
+      "verified": 35,
+      "refused_inside": 56,
+      "extra_checks": 0,
+      "per_hour": 73.05
+    },
+    "2.5": {
+      "n": 432,
+      "outside": 348,
+      "inside": 60,
+      "incomplete": 24,
+      "false_confirmations": 2,
+      "verified": 20,
+      "refused_inside": 40,
+      "extra_checks": 0,
+      "per_hour": 41.6
+    }
+  },
+  "combined": {
+    "control": {
+      "n": 432,
+      "outside": 0,
+      "inside": 428,
+      "incomplete": 4,
+      "false_confirmations": 0,
+      "verified": 425,
+      "refused_inside": 3,
+      "extra_checks": 0,
+      "per_hour": 962.83
+    },
+    "perturbed": {
+      "n": 2160,
+      "outside": 1322,
+      "inside": 819,
+      "incomplete": 19,
+      "false_confirmations": 18,
+      "verified": 401,
+      "refused_inside": 418,
+      "extra_checks": 0,
+      "per_hour": 181.72
+    },
+    "1.8": {
+      "n": 432,
+      "outside": 159,
+      "inside": 269,
+      "incomplete": 4,
+      "false_confirmations": 5,
+      "verified": 153,
+      "refused_inside": 116,
+      "extra_checks": 0,
+      "per_hour": 347.31
+    },
+    "1.95": {
+      "n": 432,
+      "outside": 232,
+      "inside": 195,
+      "incomplete": 5,
+      "false_confirmations": 6,
+      "verified": 83,
+      "refused_inside": 112,
+      "extra_checks": 0,
+      "per_hour": 187.75
+    },
+    "2.05": {
+      "n": 432,
+      "outside": 240,
+      "inside": 188,
+      "incomplete": 4,
+      "false_confirmations": 3,
+      "verified": 93,
+      "refused_inside": 95,
+      "extra_checks": 0,
+      "per_hour": 210.55
+    },
+    "2.25": {
+      "n": 432,
+      "outside": 329,
+      "inside": 98,
+      "incomplete": 5,
+      "false_confirmations": 3,
+      "verified": 48,
+      "refused_inside": 50,
+      "extra_checks": 0,
+      "per_hour": 109.16
+    },
+    "2.5": {
+      "n": 432,
+      "outside": 362,
+      "inside": 69,
+      "incomplete": 1,
+      "false_confirmations": 1,
+      "verified": 24,
+      "refused_inside": 45,
+      "extra_checks": 0,
+      "per_hour": 54.22
+    }
+  },
+  "two_views": {
+    "control": {
+      "n": 432,
+      "outside": 0,
+      "inside": 428,
+      "incomplete": 4,
+      "false_confirmations": 0,
+      "verified": 404,
+      "refused_inside": 24,
+      "extra_checks": 69,
+      "per_hour": 912.08
+    },
+    "perturbed": {
+      "n": 2160,
+      "outside": 1322,
+      "inside": 819,
+      "incomplete": 19,
+      "false_confirmations": 0,
+      "verified": 264,
+      "refused_inside": 555,
+      "extra_checks": 349,
+      "per_hour": 119.22
+    },
+    "1.8": {
+      "n": 432,
+      "outside": 159,
+      "inside": 269,
+      "incomplete": 4,
+      "false_confirmations": 0,
+      "verified": 107,
+      "refused_inside": 162,
+      "extra_checks": 125,
+      "per_hour": 241.37
+    },
+    "1.95": {
+      "n": 432,
+      "outside": 232,
+      "inside": 195,
+      "incomplete": 5,
+      "false_confirmations": 0,
+      "verified": 50,
+      "refused_inside": 145,
+      "extra_checks": 76,
+      "per_hour": 112.67
+    },
+    "2.05": {
+      "n": 432,
+      "outside": 240,
+      "inside": 188,
+      "incomplete": 4,
+      "false_confirmations": 0,
+      "verified": 66,
+      "refused_inside": 122,
+      "extra_checks": 80,
+      "per_hour": 148.82
+    },
+    "2.25": {
+      "n": 432,
+      "outside": 329,
+      "inside": 98,
+      "incomplete": 5,
+      "false_confirmations": 0,
+      "verified": 25,
+      "refused_inside": 73,
+      "extra_checks": 47,
+      "per_hour": 56.72
+    },
+    "2.5": {
+      "n": 432,
+      "outside": 362,
+      "inside": 69,
+      "incomplete": 1,
+      "false_confirmations": 0,
+      "verified": 16,
+      "refused_inside": 53,
+      "extra_checks": 21,
+      "per_hour": 36.11
+    }
+  }
+}

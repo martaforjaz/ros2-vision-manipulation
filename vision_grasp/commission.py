@@ -64,14 +64,14 @@ def scenario(seed, case):
     return Scene(seed, case, source, destination, cv2.getPerspectiveTransform(corners, moved))
 
 
-def image(scene, parcel, before, attempt):
+def image(scene, parcel, before, attempt, *, illumination=1.0, exposure=1.0, projection=NOMINAL):
     """2D camera fixture independent of the estimator. All frames are monochrome."""
     rng = np.random.default_rng([scene.seed, int(before), attempt, 567])
     case = scene.case
     raw = np.full(SHAPE[::-1], 238, np.uint8)
 
     def tag(i, p, size):
-        u, v = warp(NOMINAL, [p])[0]
+        u, v = warp(projection, [p])[0]
         x, y = round(u - (size - 1) / 2), round(v - (size - 1) / 2)
         if x >= 0 and y >= 0 and x + size <= SHAPE[0] and y + size <= SHAPE[1]:
             raw[y : y + size, x : x + size] = cv2.aruco.generateImageMarker(dictionary(), i, size)
@@ -96,14 +96,20 @@ def image(scene, parcel, before, attempt):
         tag(PARCEL, (0.092, -0.024), 41)
     frame = cv2.warpPerspective(raw, scene.homography, SHAPE, borderValue=235)
     if case == "dim_blur":
-        frame = cv2.convertScaleAbs(frame, alpha=rng.uniform(0.38, 0.62), beta=12.0)
+        # Capture gain precedes read noise. Increased exposure does not undo
+        # optical blur. The same first frame is used by all policies.
+        frame = cv2.convertScaleAbs(frame, alpha=rng.uniform(0.38, 0.62) * illumination * exposure,
+                                    beta=12.0)
         frame = cv2.GaussianBlur(frame, (7, 7), rng.uniform(1.05, 1.6))
+    elif illumination != 1.0 or exposure != 1.0:
+        frame = cv2.convertScaleAbs(frame, alpha=illumination * exposure)
     # Read noise for all scenes, including nominal.
     noise = rng.integers(-6, 7, size=frame.shape, dtype=np.int16)
     return np.clip(frame + noise, 0, 255).astype(np.uint8)
 
 
-def run(scene, arm="stabilized", *, cell=None, frames=None, record=False):
+def run(scene, arm="stabilized", *, cell=None, frames=None, record=False,
+        illumination=1.0, retake=False, adaptive=False, bias_xy=None, camera_log=None):
     """The simulated plant and scorer alone access the true positions."""
     if arm not in ARMS:
         raise ValueError("unknown policy")
@@ -130,26 +136,54 @@ def run(scene, arm="stabilized", *, cell=None, frames=None, record=False):
         "motion_count": 0,
     }
 
-    def capture(before, xy):
+    if retake:
+        result.update(retakes=0, exposure_s=0.0)
+
+    def capture(before, xy, goal=None):
         nonlocal sequence, elapsed
-        for idx in range(2 if arm in ("retry", "stabilized") else 1):
-            elapsed += 0.04
+        exposure = 1.0
+        first = None
+        for idx in range(2 if retake or arm in ("retry", "stabilized") else 1):
+            elapsed += 0.04 * exposure
+            if retake:
+                result["exposure_s"] = round(result["exposure_s"] + 0.04 * exposure, 5)
             seq = sequence + 1
             stale = scene.case == "stale_stream" or (
                 scene.case == "stale_first" and before and idx == 0
             )
-            packet = Frame(image(scene, xy, before, idx), elapsed - (0.45 if stale else 0.015), seq)
+            mono = image(scene, xy, before, idx, illumination=illumination, exposure=exposure)
+            packet = Frame(mono, elapsed - (0.45 if stale else 0.015), seq)
             if frames is not None:
                 frames.append(packet.mono)
             result["attempts"] += 1
             stage = "pick" if before else "verify"
+            if retake and idx == 0:
+                # Estimate the white background from sparse samples, not from
+                # the fixture's light level. Bound the cost of a second frame.
+                white = float(np.median(mono[::16, ::16]))
+                exposure = min(4.0, max(1.0, 220.0 / max(white, 1)))
             try:
                 obs = inspect(packet, elapsed, sequence, online=arm != "fixed", before=before)
                 events.append(dict(stage=stage, sequence=seq, **asdict(obs)))
+                if retake and idx == 0:
+                    uncertain = white < 165 or (obs.residual_mm or 0) > 0.45
+                    if not before:
+                        uncertain |= abs(dist(obs.parcel, goal) - MAX_RELEASE_ERROR) < 0.00045
+                    if uncertain:
+                        first = obs
+                        result["retakes"] += 1
+                        continue
+                if first is not None and (
+                    dist(first.parcel, obs.parcel) > 0.001 or
+                    (before and dist(first.goal, obs.goal) > 0.001)
+                ):
+                    raise Reject("unstable_observation")
                 return obs
             except Reject as exc:
                 events.append(dict(stage=stage, sequence=seq, rejected=str(exc)))
-                if str(exc) not in ("missing_tag", "stale_frame"):
+                weak_anchors = (retake and idx == 0 and white < 165
+                                and str(exc) in ("insufficient_anchors", "poor_anchor_coverage"))
+                if not weak_anchors and str(exc) not in ("missing_tag", "stale_frame"):
                     raise
                 error = str(exc)
             finally:
@@ -164,6 +198,9 @@ def run(scene, arm="stabilized", *, cell=None, frames=None, record=False):
         drop = start.goal
         if scene.case == "release_offset":
             drop = (drop[0] + 0.009, drop[1])
+        if bias_xy is not None:
+            # Simulator-only command perturbation. Keep both visual targets unchanged.
+            drop = (drop[0] + bias_xy[0], drop[1] + bias_xy[1])
         motion = (cell or Cell()).transfer(
             scene.source,
             start.parcel,
@@ -171,6 +208,7 @@ def run(scene, arm="stabilized", *, cell=None, frames=None, record=False):
             fault=scene.case,
             record=record,
             stabilize=arm == "stabilized",
+            adaptive=adaptive,
         )
         elapsed += motion.elapsed
         result.update(
@@ -185,7 +223,10 @@ def run(scene, arm="stabilized", *, cell=None, frames=None, record=False):
             result["trajectory"] = motion.trace
         if motion.status != "complete":
             raise Reject(motion.status)
-        final = capture(False, motion.final_xy)
+        if camera_log is not None:
+            # Only for offline camera rendering, never read by either controller.
+            camera_log.append(motion.final_xy)
+        final = capture(False, motion.final_xy, start.goal)
         delta = dist(final.parcel, start.goal)
         result["observed_error_mm"] = round(1000 * delta, 5)
         if delta > MAX_RELEASE_ERROR:

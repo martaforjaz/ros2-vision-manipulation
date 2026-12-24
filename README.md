@@ -1,6 +1,27 @@
 # Vision-guided robotics with ROS 2
 
-I developed the original system as a university robotics project. My goal was to estimate object pose from a camera and use it to guide a robot's grasp. In this ROS 2 and MuJoCo portfolio implementation, I verified a successful pick-and-place, rejection of an unreachable target, and no motion plan when the marker is missing.
+I started this project at university to guide a robot's grasp from camera images. I extended it into a simulated parcel workcell using ROS 2, OpenCV and MuJoCo. The robot has to locate the parcel, move it by gripping it with two fingers and decide from a new image whether it landed within 2 mm of the target.
+
+## Faster verified transfers under variable lighting
+
+When the camera saw a dark or uncertain scene, I let it take a second exposure. I also shortened the robot's movements and used contact and encoder signals to decide when it could move on. Together these changes raised verified placements within 2 mm from **96.8% to 99.3%** and increased the number of verified transfers per simulated hour by **16.1%**.
+
+| Controller | Verified placements / 1,296 | Verified per simulated hour | Accepted faults / 1,152 |
+| --- | ---: | ---: | ---: |
+| Stabilized baseline | 1,254 | 832 | 0 |
+| Adaptive exposure only | **1,290** | 810 | 0 |
+| Faster motion only | 1,252 | **999** | 0 |
+| Both changes | **1,287** | **966** | 0 |
+
+All four policies ran on the same simulated scenes with varied lighting, mass, box dimensions and friction. The rate includes camera time and refusals on task requests. It excludes scene resets, recovery labor and real hardware latency. The ROS 2 station still defaults to the stabilized baseline. The [benchmark](adaptive_benchmark.py) runs all four policies.
+
+[Four-way comparison and reproduction](evidence/adaptive/README.md) · [All 9,792 new trials](evidence/adaptive/test/trials.csv) · [Controller](vision_grasp/commission.py)
+
+### What happens close to the 2 mm boundary?
+
+In a separate stress test with small commanded offsets, the combined controller incorrectly confirmed **18 of 1,322** completed placements that fell outside 2 mm. A second camera vetoed all 18 in an offline comparison on the same trajectories. It also rejected 137 additional in-tolerance placements. This is a trade-off for settings where an incorrect confirmation costs more than a manual review.
+
+[Boundary test, denominators and trade-offs](evidence/boundary/README.md) · [Paired outcomes](evidence/boundary/trials.csv)
 
 ## Parcel transfer under camera drift
 
